@@ -196,6 +196,11 @@ function routeGlobalSearch(query){
  const world=foundWorlds[0],wantsComparison=/\b(compare|comparison|vs|versus)\b/.test(normalized)||foundWorlds.length>1;
  if(world)state.world=world;
  if(material&&MATERIALS.includes(material))state.material=material;
+ const metric=['moc','uloi'].find(has);
+ if(metric&&!wantsComparison){
+  Object.assign(state,{query:metric,filterWorld:world||'All',filterMaterial:material||'All',filterKind:'reported_experimental_limit_aggregate',page:0});
+  navigate('evidence');return;
+ }
  if(material&&!MATERIALS.includes(material)){
   Object.assign(state,{query:'',filterWorld:foundWorlds.length===1?world:'All',filterMaterial:material,filterKind:'All',page:0});navigate('evidence');return;
  }
