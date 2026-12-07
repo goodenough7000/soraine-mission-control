@@ -75,7 +75,10 @@ export async function mountOriginalData(host, { datasetId = '', query = '', onSt
     let bundle;
     let fallback = false;
     try {
-      try { bundle = await getBundle('./api/original-data', requestController.signal); }
+      try {
+        fallback = location.hostname.endsWith('.github.io');
+        bundle = await getBundle(fallback ? './data/original-data.json' : './api/original-data', requestController.signal);
+      }
       catch {
         if (!current()) return;
         window.clearTimeout(timeout);

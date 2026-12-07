@@ -13,13 +13,14 @@ export function searchSnapshot(bundle,input) {
   const request=validateRequest(input),intent=parseLocalQuery(request.query);
   if(!Array.isArray(bundle?.experiments)||!Array.isArray(bundle?.measurements)||!Array.isArray(bundle?.sources)) throw Error('The saved research collection could not be read.');
   const experiments=new Map(bundle.experiments.map(e=>[e.experiment_id,e])),sources=new Map(bundle.sources.map(s=>[s.source_id,s]));
+  const metric=request.query.match(/\b(moc|uloi)\b/i)?.[1].toUpperCase();
   const candidates=request.filters.materialId?[materialById(request.filters.materialId)]:intent.materials.length?intent.materials:intent.worlds.length||intent.modes.length||intent.all?MATERIAL_CATALOG:[];
   const worlds=request.filters.gravity?[request.filters.gravity]:intent.worlds;
   const results=[];
   for(const material of candidates) {
     const matches=bundle.measurements.filter(m=>{
       const e=experiments.get(m.experiment_id);
-      return e&&sources.has(m.source_id)&&material.names.includes(e.material)
+      return (!metric || m.metric.replace(/\*$/,'')===metric)&&e&&sources.has(m.source_id)&&material.names.includes(e.material)
         &&(!worlds.length||worlds.some(w=>GRAVITIES[w]===e.gravity_label||(w==='moon'&&e.gravity_label==='Earth-to-Moon model')))
         &&(!intent.issOnly||request.filters.gravity&&request.filters.gravity!=='iss'||/\bISS\b|international space station/i.test(e.platform||''))
         &&(!intent.modes.length||intent.modes.some(mode=>new RegExp(mode==='smolder'?'smolder|smoulder':'flaming','i').test(e.material+' '+m.metric)));
@@ -58,18 +59,21 @@ export function validateResponse(data) {
 export function createSearchClient({fetcher=globalThis.fetch,endpoint=new URL('./api/material-search',import.meta.url).href,snapshotUrl=new URL('./data/research.json',import.meta.url).href,timeoutMs=12000}={}) {
   let cachedSnapshot;
   return async function search(input,{signal}={}) {
-    const request=validateRequest(input),controller=new AbortController();
-    const abort=()=>controller.abort(signal?.reason);if(signal?.aborted) abort();else signal?.addEventListener('abort',abort,{once:true});
-    const timer=setTimeout(()=>controller.abort(),timeoutMs);
-    try {
-      const response=await fetcher(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(request),signal:controller.signal});
-      if(response.status===400) throw Object.assign(Error('Check your query and filters, then try again.'),{inputError:true});
-      if(!response.ok) throw Error('Search service unavailable.');
-      return {data:validateResponse(await response.json()),fallback:false};
-    } catch(error) {
-      if(signal?.aborted) throw error;
-      if(error.inputError) throw error;
-    } finally {clearTimeout(timer);signal?.removeEventListener('abort',abort);}
+    const request=validateRequest(input);
+    if(endpoint){
+      const controller=new AbortController();
+      const abort=()=>controller.abort(signal.reason);
+      if(signal?.aborted) abort();else signal?.addEventListener('abort',abort,{once:true});
+      const timer=setTimeout(()=>controller.abort(),timeoutMs);
+      try {
+        const response=await fetcher(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(request),signal:controller.signal});
+        if(response.status===400) throw Object.assign(Error('Check your query and filters, then try again.'),{inputError:true});
+        if(!response.ok) throw Error('Search service unavailable.');
+        return {data:validateResponse(await response.json()),fallback:false};
+      } catch(error) {
+        if(signal?.aborted||error.inputError) throw error;
+      } finally {clearTimeout(timer);signal?.removeEventListener('abort',abort);}
+    }
     const fallbackController=new AbortController(),cancel=()=>fallbackController.abort(signal?.reason);
     if(signal?.aborted) cancel();else signal?.addEventListener('abort',cancel,{once:true});
     const fallbackTimer=setTimeout(()=>fallbackController.abort(),timeoutMs);

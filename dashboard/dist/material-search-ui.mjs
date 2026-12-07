@@ -3,7 +3,7 @@ import {createSearchClient} from './material-search-client.mjs';
 import {materialLibrary} from './material-library-bridge.mjs';
 import {esc,safeUrl,TYPES} from './data.mjs';
 
-const search=createSearchClient(),dialog=document.createElement('dialog');
+const search=createSearchClient({endpoint:null}),dialog=document.createElement('dialog');
 dialog.id='material-search-dialog';dialog.className='material-search-dialog';dialog.setAttribute('aria-labelledby','material-search-title');
 dialog.innerHTML=`<header class="ms-heading"><div><span class="ms-eyebrow">SORAINE / MATERIAL LIBRARY</span><h2 id="material-search-title">Find the material. Follow the evidence.</h2></div><button type="button" data-ms-close aria-label="Close material search">×</button></header>
 <form class="ms-form"><label class="ms-query"><span>Material or question</span><input name="query" maxlength="500" required placeholder="Try ‘Nomex on Moon’ or ‘梳子’" autocomplete="off"></label><label class="ms-gravity"><span>Gravity</span><select name="gravity"><option value="">From your question</option>${Object.entries(GRAVITIES).map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</select></label><button class="ms-submit" type="submit">Search <span aria-hidden="true">↗</span></button></form>
@@ -22,7 +22,7 @@ function renderBasket() {
   let ids;
   try{ids=materialLibrary.getBasket();}catch{setStatus('The library basket could not be read.');return;}
   document.querySelectorAll('[data-ms-count]').forEach(n=>n.textContent=String(ids.length));
-  basket.innerHTML=`<div class="ms-basket-heading"><h3>Your research basket</h3><p>${materialLibrary.connected?'Connected to the material shelf.':'Your selection is kept while this page is open. It will transfer when the material shelf connects.'}</p></div>${ids.length?ids.map(id=>{const m=materialById(id);return `<div class="ms-basket-row"><span><strong>${esc(m.title)}</strong><small>${esc(m.object)}</small></span><button type="button" data-ms-remove="${id}" ${materialLibrary.busy?'disabled':''}>Remove <span class="ms-sr">${esc(m.title)}</span></button></div>`;}).join(''):'<p class="ms-empty">Open a material result and add it to your basket.</p>'}<p class="ms-footnote">These are material selections. Object shapes and later animations do not establish how a finished product will burn.</p>`;
+  basket.innerHTML=`<div class="ms-basket-heading"><h3>Your research basket</h3><p>${materialLibrary.connected?'Connected to the material shelf.':'Your selection is kept while this page is open.'}</p></div>${ids.length?ids.map(id=>{const m=materialById(id);return `<div class="ms-basket-row"><span><strong>${esc(m.title)}</strong><small>${esc(m.object)}</small></span><button type="button" data-ms-remove="${id}" ${materialLibrary.busy?'disabled':''}>Remove <span class="ms-sr">${esc(m.title)}</span></button></div>`;}).join(''):'<p class="ms-empty">Open a material result and add it to your basket.</p>'}<p class="ms-footnote">These are material selections. Object shapes and later animations do not establish how a finished product will burn.</p>`;
   dialog.querySelectorAll('[data-ms-add]').forEach(b=>{const included=ids.includes(b.dataset.msAdd);b.disabled=included||materialLibrary.busy;b.textContent=included?'In your basket':'Add to basket';});
   dialog.querySelectorAll('[data-ms-locate]').forEach(b=>b.hidden=!materialLibrary.connected);
 }
@@ -54,7 +54,7 @@ async function submit(query) {
     if(current!==sequence||!dialog.hasAttribute('open'))return;
     response=data;renderResults();
     const provenance=data.dataSource==='bigquery'?'BigQuery records':'Saved research';
-    setStatus(`${fallback?'Search service unavailable. Browsing saved research. ':provenance+' · '+(data.mode==='ai'?'AI-assisted summary':'Keyword search')+'. '}${data.appliedFilters?.gravity?'Gravity filter: '+(GRAVITIES[data.appliedFilters.gravity]||data.appliedFilters.gravity)+'. ':''}${data.summary||''}${fallback?' Original CSV rows remain in Original data.':''}`);
+    setStatus(`${fallback?'Bundled NASA data. ':provenance+' · '+(data.mode==='ai'?'AI-assisted summary':'Keyword search')+'. '}${data.appliedFilters?.gravity?'Gravity filter: '+(GRAVITIES[data.appliedFilters.gravity]||data.appliedFilters.gravity)+'. ':''}${data.summary||''}${fallback?' Original CSV rows remain in Original data.':''}`);
   } catch(error) {
     if(current!==sequence||pending.signal.aborted||!dialog.hasAttribute('open'))return;
     response=null;results.innerHTML='<div class="ms-empty"><h3>Search could not finish.</h3><p>Your existing dashboard and research views are still available.</p><button type="button" data-ms-retry>Try again</button></div>';setStatus(error.message||'Please try again.');
@@ -81,10 +81,6 @@ function start(query='') {open();chooseTab('results');input.value=query;input.fo
 
 const globalInput=document.querySelector('#global-search');
 if(globalInput) {
-  globalInput.maxLength=500;globalInput.setAttribute('aria-haspopup','dialog');globalInput.setAttribute('aria-controls',dialog.id);
-  // Capture only submitted searches. Both the shipped Rust page and JS fallback
-  // otherwise handle Enter on this input and would navigate/rebuild the model.
-  document.addEventListener('keydown',event=>{if(event.target===globalInput&&event.key==='Enter'&&!event.isComposing){event.preventDefault();event.stopImmediatePropagation();start(globalInput.value);}},true);
   const launch=document.createElement('button');launch.type='button';launch.className='ms-launch';launch.textContent='Search materials ↗';launch.setAttribute('aria-haspopup','dialog');launch.setAttribute('aria-controls',dialog.id);launch.addEventListener('click',()=>start(globalInput.value));globalInput.closest('.workspace-intro').append(launch);
 }
 const basketButton=document.createElement('button');basketButton.type='button';basketButton.className='ms-basket-launch';basketButton.setAttribute('aria-haspopup','dialog');basketButton.innerHTML='Basket <span data-ms-count>0</span>';basketButton.addEventListener('click',()=>{open();chooseTab('basket');setStatus('Choose materials to explore together.');});document.querySelector('.header-actions')?.append(basketButton);
