@@ -4,9 +4,9 @@
 
 ![Soraine comparing Ultem 1000 oxygen limits under different gravity conditions](docs/dashboard.png)
 
-I’m Hogan Yu. I built the research dashboard and BigQuery integration for Soraine, our NASA Space Apps project on fire safety in reduced gravity. This repository collects my dashboard work and research handoff so you can explore how gravity, oxygen and pressure affect the interpretation of material tests.
+I’m Hogan Yu. I designed and built Soraine's research dashboard: the data, search and evidence side of the project, plus its BigQuery backend. The dashboard lets you explore how gravity, oxygen and pressure affect the interpretation of material tests.
 
-I worked on Soraine with Tony, Ethan and Johnson. Tony maintained the team repository. The full Flame Lab submission combines work from all of us. Our team won **Most Technical** at NASA Space Apps Mississauga. [Team repository](https://github.com/TonySama-BoiledCabbage/Soraine_Nasa-Space-App) · [Official submission](https://www.spaceappschallenge.org/2026/find-a-team/soraine/?tab=project) · [Play the team's Flame Lab](https://soraine-flame-lab.vercel.app/)
+My teammates Tony, Ethan and Johnson built the 3D Flame Lab. Tony maintained the team repository. Our team won **Most Technical** at NASA Space Apps Mississauga. [Team repository](https://github.com/TonySama-BoiledCabbage/Soraine_Nasa-Space-App) · [Official submission](https://www.spaceappschallenge.org/2026/find-a-team/soraine/?tab=project) · [Play the team's Flame Lab](https://soraine-flame-lab.vercel.app/)
 
 ## Run the dashboard
 
