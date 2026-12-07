@@ -4,7 +4,11 @@
 
 ![Soraine comparing Ultem 1000 oxygen limits under different gravity conditions](docs/dashboard.png)
 
-I’m Hogan Yu. I designed and built Soraine's research dashboard: the data, search and evidence side of the project, plus its BigQuery backend. The dashboard lets you explore how gravity, oxygen and pressure affect the interpretation of material tests.
+## Impact
+
+How much oxygen kept an Ultem 1000 flame burning during a lunar-gravity test? NASA’s low-gravity flammability data is spread across technical reports and raw files. Even that one question can mean digging through PDFs. Search **Ultem Moon MOC** to find the reported limit of **19.9 molar % oxygen**. Compare it with the Earth and Mars results, then follow the NASA source link. The record gives the exact location: Table I, PDF page 6. These values describe specific test conditions. They do not certify a material for use in a habitat.
+
+I’m Hogan Yu. I designed and built Soraine's research dashboard: the data, search and evidence side of the project, plus its BigQuery backend. It brings together **381 records from 6 NASA files** and **59 reported results from 4 technical reports**. The team dashboard used BigQuery through a backend on Cloud Run. This demo runs on bundled data, and the repository includes **42 automated tests**.
 
 My teammates Tony, Ethan and Johnson built the 3D Flame Lab. Tony maintained the team repository. Our team won **Most Technical** at NASA Space Apps Mississauga. [Team repository](https://github.com/TonySama-BoiledCabbage/Soraine_Nasa-Space-App) · [Official submission](https://www.spaceappschallenge.org/2026/find-a-team/soraine/?tab=project) · [Play the team's Flame Lab](https://soraine-flame-lab.vercel.app/)
 
